@@ -1,0 +1,283 @@
+[
+  {
+    "step": "Read and analyze the Spring Boot backend dependencies from pom.xml",
+    "sub_steps": [
+      "Open and read /home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/pom.xml",
+      "Verify dependencies for web, data-jpa, mysql, validation, lombok",
+      "Ensure MySQL usage and setup, no H2 fallback"
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/pom.xml"
+    ],
+    "description": "Establish required backend dependencies for all following operations."
+  },
+  {
+    "step": "Implement JPA Entities: Employee and LeaveRequest",
+    "sub_steps": [
+      "Create Employee entity with fields as per requirements including relations (managerId as self-reference, leaveBalance, etc.)",
+      "Create LeaveRequest entity with required fields, including relationships to Employee and reviewedBy (manager)",
+      "Annotate with jakarta.persistence, jakarta.validation, and lombok as needed"
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/model/Employee.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/model/LeaveRequest.java"
+    ],
+    "files_to_edit": [],
+    "description": "These entities map to the primary domain objects with correct JPA and validation annotations, forming the foundation for repositories and business logic."
+  },
+  {
+    "step": "Implement JPA Repository interfaces for Employee and LeaveRequest",
+    "sub_steps": [
+      "Create EmployeeRepository extending JpaRepository<Employee, Long>",
+      "Create LeaveRequestRepository extending JpaRepository<LeaveRequest, Long>",
+      "Add custom query methods as required (e.g., finding leave requests by employeeId)"
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/repository/EmployeeRepository.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/repository/LeaveRequestRepository.java"
+    ],
+    "files_to_edit": [],
+    "description": "Repositories provide CRUD operations and custom queries for Employee and LeaveRequest entities."
+  },
+  {
+    "step": "Implement Service Layer: EmployeeService and LeaveRequestService",
+    "sub_steps": [
+      "EmployeeService: handle employee creation (with validation), retrieval, unique email enforcement.",
+      "LeaveRequestService: handle leave request creation, validation, retrieval, updating status (approval/rejection), leave balance checks and deduction.",
+      "Implement utility methods for calculating leave days (inclusive)."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/service/EmployeeService.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/service/LeaveRequestService.java"
+    ],
+    "files_to_edit": [],
+    "description": "Services encapsulate business logic including validation rules and leave balance management required by the test scenarios."
+  },
+  {
+    "step": "Implement REST Controllers: EmployeeController and LeaveRequestController",
+    "sub_steps": [
+      "Expose endpoints as per requirements: /api/employees (GET, POST, GET by id), /api/leaves (GET all, GET by id, GET by employee, POST, PUT for status).",
+      "Map HTTP requests to corresponding service methods.",
+      "Handle validation errors and propagate them as appropriate HTTP status codes."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/controller/EmployeeController.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/controller/LeaveRequestController.java"
+    ],
+    "files_to_edit": [],
+    "description": "Controllers define API endpoints for employee and leave management, directly supporting all backend-related test cases."
+  },
+  {
+    "step": "Implement Global Exception Handling for REST APIs",
+    "sub_steps": [
+      "Create @RestControllerAdvice class.",
+      "Handle ResourceNotFound, Validation, and generic server errors.",
+      "Ensure error responses contain timestamp, status, error, message, and path according to requirements.",
+      "Map errors to proper HTTP status codes (404, 400, 500)."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/exception/GlobalExceptionHandler.java"
+    ],
+    "files_to_edit": [],
+    "description": "Ensures robust error handling and consistent API error contracts, as will be asserted in backend tests."
+  },
+  {
+    "step": "Seed Sample Data (Optional for manual verification)",
+    "sub_steps": [
+      "Implement CommandLineRunner bean in the main application class to create employees and leave requests per the provided sample data in the question.",
+      "Check existing sample data requirements, or skip if not required by provided test cases."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/LeaveManagementSystemApplication.java"
+    ],
+    "description": "Facilitates easier manual testing and verification; not strictly required by auto-tests but may be helpful in local checks."
+  },
+  {
+    "step": "Add CORS configuration to allow frontend API requests",
+    "sub_steps": [
+      "Implement WebMvcConfigurer to allow CORS requests from http://localhost:3000 or any origin for development.",
+      "Add bean/class for global CORS mapping."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/main/java/com/examly/springapp/config/WebConfig.java"
+    ],
+    "files_to_edit": [],
+    "description": "Enables the React frontend to call Spring Boot APIs without CORS errors."
+  },
+  {
+    "step": "Implement ALL backend test cases (JUnit in /test/java/com/examly/springapp/)",
+    "sub_steps": [
+      "Implement testCreateEmployee: test valid creation via REST API, assert 201 response, check database entry.",
+      "Implement testCreateEmployeeValidation: test invalid data, assert 400 response with validation errors.",
+      "Implement testCreateLeaveRequest: test leave creation, assert status is Pending, appliedDate is correct, validate response.",
+      "Implement testApproveLeaveRequest: test approval workflow, assert proper status and leave balance deduction.",
+      "Implement testGetLeaveRequestsByEmployee: test retrieval by employee ID, assert correct requests returned.",
+      "Use MockMvc and/or integration testing style.",
+      "Set up mocks/repositories as needed for isolation or integration per test."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/test/java/com/examly/springapp/controller/EmployeeControllerTest.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/springapp/src/test/java/com/examly/springapp/controller/LeaveRequestControllerTest.java"
+    ],
+    "files_to_edit": [],
+    "description": "Directly implement all JUnit test cases from the provided JSON, mapping exactly to described behaviors and requirements, using mocks or database as needed. No additional tests added."
+  },
+  {
+    "step": "Compile and run backend build and tests",
+    "sub_steps": [
+      "Navigate to springapp directory.",
+      "Run 'mvn clean compile -q -Dspring.main.banner-mode=off' to validate compilation.",
+      "Run 'mvn clean install -q -Dspring.main.banner-mode=off' to validate build.",
+      "Run 'mvn test -q -Dspring.main.banner-mode=off' to execute backend tests."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [],
+    "description": "Ensure that the backend compiles and all tests pass as required."
+  },
+  {
+    "step": "Read and analyze frontend dependencies from package.json",
+    "sub_steps": [
+      "Open and read /home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/package.json",
+      "Review dependencies for React, react-router-dom, testing libraries, and CSS capabilities."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/package.json"
+    ],
+    "description": "Ensure all required libraries are present for further frontend implementation."
+  },
+  {
+    "step": "Implement frontend utility files: constants.js, helpers.js, and add CSS variables/styles",
+    "sub_steps": [
+      "Define API URL (http://localhost:8080), leave type options, and status constants in utils/constants.js.",
+      "Add date helpers and validation utilities in utils/helpers.js.",
+      "Set up base CSS variables and utility classes in src/index.css or a new style file."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/utils/constants.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/utils/helpers.js"
+    ],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/index.css"
+    ],
+    "description": "Provide reusable values and helper functions for use across components, and apply required CSS variables and layouts."
+  },
+  {
+    "step": "Implement EmployeeList and EmployeeDetails components with tests",
+    "sub_steps": [
+      "EmployeeList: Fetch and display employees, loading/error UI, use proper styling and table/list with details.",
+      "EmployeeDetails: Fetch and display detail view of a single employee by ID.",
+      "Write corresponding Jest test for EmployeeList to check rendering, API call, correct data, loading states.",
+      "Use provided test case: testEmployeeListComponent"
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/EmployeeList.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/EmployeeList.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/EmployeeDetails.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/EmployeeDetails.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Supports employee listing and detail features. EmployeeList.test.js directly covers testEmployeeListComponent."
+  },
+  {
+    "step": "Implement LeaveRequestForm component and test for form validation",
+    "sub_steps": [
+      "Create LeaveRequestForm to submit new leave requests, add all form fields with styling.",
+      "Implement client-side validation: required fields, start date not in past, end date >= start, leave type in options.",
+      "Show error messages as per expectations.",
+      "Write Jest test for validation: empty field errors, past date, end before start, successful valid submission.",
+      "Use testLeaveRequestFormValidation from test cases."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestForm.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestForm.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Enables leave application functionality and covers LeaveRequestForm rendering and validation as required in the tests."
+  },
+  {
+    "step": "Implement LeaveRequestList component with filtering and tests",
+    "sub_steps": [
+      "LeaveRequestList: fetch leave requests, display in a list/table, add status filter (Pending, Approved, Rejected, All).",
+      "Implement UI for filter selection and display filtered results.",
+      "Write Jest test: testLeaveRequestListFiltering (tests filtering for each status and 'All')."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestList.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestList.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Supports leave request listing and filtering; directly supports testLeaveRequestListFiltering test case."
+  },
+  {
+    "step": "Implement LeaveRequestDetails and LeaveApproval components with tests",
+    "sub_steps": [
+      "LeaveRequestDetails: Display single leave request details, fetch from API.",
+      "LeaveApproval: For manager, display approval form for pending leave, allow approve/reject with comments.",
+      "Handle leave approval and rejection (API calls, update UI state).",
+      "Write Jest test: testLeaveApprovalComponent. Mock API responses, simulate approve & reject, check correct API call and UI updates."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestDetails.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestDetails.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveApproval.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveApproval.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Handles leave request detail viewing and approval workflow; testLeaveApprovalComponent covers required flows."
+  },
+  {
+    "step": "Integrate routing and pages: Home, Employees, LeaveRequests, ApplyLeave",
+    "sub_steps": [
+      "Set up React Router in App.js (/, /employees, /employees/:id, /leaves, /leaves/:id, /apply-leave).",
+      "Create Home, Employees, LeaveRequests, ApplyLeave page components using above base components.",
+      "Update App.js for navigation, layout, and route handling.",
+      "Write test: testRouting covering all main routes, verifying component rendering by path and route parameters.",
+      "Update App.css as required for additional layout consistency."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/pages/Home.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/pages/Employees.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/pages/LeaveRequests.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/pages/ApplyLeave.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/App.test.js"
+    ],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/App.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/App.css"
+    ],
+    "description": "Integrates all components into the main app, ensures page navigation as per question and runs testRouting."
+  },
+  {
+    "step": "Implement remaining frontend test cases, verify coverage, and finalize test files",
+    "sub_steps": [
+      "Ensure each test case from the provided test suite is implemented in its respective .test.js file: testEmployeeListComponent, testLeaveRequestFormValidation, testLeaveApprovalComponent, testRouting, testLeaveRequestListFiltering.",
+      "Check all test files for correct mocking, selectors, error text, as per provided JSON.",
+      "Each test should work independently, use minimal setup (no manual cleanup())."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/EmployeeList.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestForm.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveApproval.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/App.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/22c7887e-cd73-4086-8ef6-bf27491abf70/reactapp/src/components/LeaveRequestList.test.js"
+    ],
+    "description": "Ensures all provided frontend test cases are present, mapped to correct files, and ready for build/test."
+  },
+  {
+    "step": "Install, lint, build, and run frontend tests (Jest)",
+    "sub_steps": [
+      "Navigate to reactapp directory.",
+      "Run 'npm install' to install dependencies.",
+      "Run 'npm run build' to build and test for build errors.",
+      "Run 'npx eslint src/ --fix' to lint and auto-fix code issues.",
+      "Run 'npm run test:ci' to execute all frontend tests non-blocking."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [],
+    "description": "Verify the frontend implementation, ensure all tests pass and code quality standards are met."
+  }
+]
