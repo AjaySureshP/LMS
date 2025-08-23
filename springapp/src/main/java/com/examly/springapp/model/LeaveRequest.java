@@ -1,5 +1,6 @@
 package com.examly.springapp.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,12 +19,18 @@ public class LeaveRequest {
 
     private Long employeeId;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
+
     private String leaveType;
     private String reason;
 
     private String status; // Pending / Approved / Rejected
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate appliedDate;
 
     private Long reviewedBy;

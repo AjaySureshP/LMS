@@ -19,14 +19,12 @@ public class LeaveRequestService {
     @Autowired
     private EmployeeRepository employeeRepository;
 
-    // Create new leave request
     public LeaveRequest createLeaveRequest(LeaveRequest request) {
         request.setStatus("Pending");
         request.setAppliedDate(LocalDate.now());
         return leaveRequestRepository.save(request);
     }
 
-    // Update status (Approve/Reject)
     public LeaveRequest updateLeaveStatus(Long requestId, String status, Long reviewedBy, String comments) {
         LeaveRequest lr = leaveRequestRepository.findById(requestId)
                 .orElseThrow(() -> new RuntimeException("Leave Request not found"));
@@ -39,10 +37,11 @@ public class LeaveRequestService {
             Employee emp = employeeRepository.findById(lr.getEmployeeId())
                     .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-            int days = (int) (lr.getEndDate().toEpochDay() - lr.getStartDate().toEpochDay() + 1);
+            int days = (int)(lr.getEndDate().toEpochDay() - lr.getStartDate().toEpochDay() + 1);
             if (emp.getLeaveBalance() < days) {
                 throw new RuntimeException("Not enough leave balance");
             }
+
             emp.setLeaveBalance(emp.getLeaveBalance() - days);
             employeeRepository.save(emp);
         }
@@ -50,7 +49,6 @@ public class LeaveRequestService {
         return leaveRequestRepository.save(lr);
     }
 
-    // Get leave requests for employee
     public List<LeaveRequest> getLeaveRequestsByEmployee(Long employeeId) {
         return leaveRequestRepository.findByEmployeeId(employeeId);
     }
