@@ -1,81 +1,63 @@
-// src/components/LeaveRequestForm.js
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
-export default function LeaveRequestForm({ employeeId }) {
-  const [employees, setEmployees] = useState([]);
-  const [form, setForm] = useState({
-    employeeId: employeeId || "",
-    startDate: "",
-    endDate: "",
-    leaveType: "",
-    reason: "",
-  });
-  const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+export default function LeaveRequestList() {
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Load employees for dropdown
   useEffect(() => {
-    async function fetchEmployees() {
-      try {
-        const res = await fetch("https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/employees");
-        if (res.ok) {
-          const data = await res.json();
-          setEmployees(data);
-        }
-      } catch (err) {
-        console.error("Failed to load employees");
-      }
-    }
-    fetchEmployees();
+    fetch('https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/leaves')
+      .then(r => r.json())
+      .then(d => { setData(d || []); setLoading(false); })
+      .catch(() => { setData([]); setLoading(false); });
   }, []);
 
-  const validate = () => {
-    const errs = {};
-    const today = new Date().toISOString().split("T")[0];
-    if (!form.employeeId) errs.employeeId = "Employee is required";
-    if (!form.startDate) errs.startDate = "Start date is required";
-    else if (form.startDate < today) errs.startDate = "Start date cannot be in the past";
-    if (!form.endDate) errs.endDate = "End date is required";
-    else if (form.endDate < form.startDate) errs.endDate = "End date cannot be before start date";
-    if (!form.leaveType) errs.leaveType = "Leave type is required";
-    if (!form.reason) errs.reason = "Reason is required";
-    return errs;
-  };
+  const filtered = statusFilter === 'All' ? data : data.filter(l => l.status === statusFilter);
 
-  const handleSubmit = async () => {
-    setErrors({});
-    setMessage("");
-    const errs = validate();
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch("/leaves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setMessage(data.message || "Failed to submit");
-      } else {
-        setMessage("Leave request submitted");
-        setForm({
-          employeeId: employeeId || "",
-          startDate: "",
-          endDate: "",
-          leaveType: "",
-          reason: "",
-        });
-      }
-    } catch (err) {
-      setMessage("Network error");
-    } finally {
-      setLoading(false);
-    }
-  }
-};
+  return (
+    <div style={{
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+      padding: '24px',
+      textAlign: 'center',
+      maxWidth: '600px',
+      margin: '0 auto'
+    }}>
+      <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '500' }}>
+        Leave Requests
+      </h3>
+      
+      <div style={{ marginBottom: '24px', textAlign: 'left' }}>
+        <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '500' }}>
+          Status Filter
+        </label>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          style={{
+            width: '100%',
+            padding: '8px 12px',
+            border: '1px solid #ccc',
+            borderRadius: '4px',
+            fontSize: '14px'
+          }}
+        >
+          <option value="All">All</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      
+      {loading ? <p>Loading...</p> : filtered.length === 0 ? <p style={{ color: '#666', fontSize: '14px', margin: 0 }}>No leave requests.</p> : (
+        <table style={{ width: '100%', textAlign: 'left' }}>
+          <thead><tr><th>Employee</th><th>Type</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+          <tbody>
+            {filtered.map(l => <tr key={l.id}><td>{l.employeeId}</td><td>{l.leaveType}</td><td>{l.startDate}</td><td>{l.endDate}</td><td>{l.status}</td></tr>)}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

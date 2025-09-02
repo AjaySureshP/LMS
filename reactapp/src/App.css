@@ -1,0 +1,11 @@
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#f7f8fa;margin:0}
+.card,.page{max-width:1100px;margin:40px auto;padding:24px;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h1,h2{margin-top:0}
+.menu{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.btn{display:block;background:#3b82f6;color:#fff;padding:14px 18px;border-radius:8px;text-align:center;text-decoration:none}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px solid #eee}
+.form{display:grid;gap:10px;max-width:520px}
+.form input,.form select,.form textarea{padding:10px;border:1px solid #d8dee9;border-radius:8px}
+.form span{color:#d00;font-size:.9rem}
+.form button{padding:10px 16px;border:0;border-radius:8px;background:#3b82f6;color:#fff}

@@ -1,38 +1,28 @@
 package com.examly.springapp.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
 
 @Entity
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Table(name = "leave_requests")
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class LeaveRequest {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long employeeId;
+    @Column(nullable = false) private Long employeeId;
+    @Column(nullable = false) private LocalDate startDate;
+    @Column(nullable = false) private LocalDate endDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startDate;
+    @Column(nullable = false) private String leaveType;   // Sick | Vacation | Personal
+    @Column(nullable = false) private String reason;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate endDate;
-
-    private String leaveType;
-    private String reason;
-
-    private String status; // Pending / Approved / Rejected
-
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Column(nullable = false) private String status = "Pending";
     private LocalDate appliedDate;
 
     private Long reviewedBy;
+    private LocalDate reviewedDate;
     private String comments;
 }

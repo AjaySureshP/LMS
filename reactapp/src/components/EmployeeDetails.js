@@ -3,43 +3,26 @@ import { useParams } from 'react-router-dom';
 
 export default function EmployeeDetails() {
   const { id } = useParams();
-  const [employee, setEmployee] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({ loading: true, notFound: false, emp: null });
 
   useEffect(() => {
-    async function fetchEmployee() {
-      try {
-        const res = await fetch(`/api/employees/${id}`);
-        if (!res.ok) {
-          setError('Employee not found');  // ✅ matches test case
-        } else {
-          const data = await res.json();
-          setEmployee(data);
-        }
-      } catch (err) {
-        setError('Employee not found');    // ✅ same exact text
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchEmployee();
+    fetch(`https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/employees/${id}`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(emp => setState({ loading: false, notFound: false, emp }))
+      .catch(() => setState({ loading: false, notFound: true, emp: null }));
   }, [id]);
 
-  if (loading) {
-    return <div>Loading employee...</div>;
-  }
+  if (state.loading) return <p>Loading employee...</p>;
+  if (state.notFound) return <p>Employee not found</p>;
 
-  if (error) {
-    return <div>[Error - You need to specify the message]</div>;  // ✅ renders "Employee not found"
-  }
-
+  const e = state.emp;
   return (
     <div>
-      <h2>{employee.name}</h2>
-      <p>{employee.email}</p>
-      <p>{employee.department}</p>
-      <p>Leave Balance: {employee.leaveBalance}</p>
+      <h3>{e.name}</h3>
+      <p>{e.email}</p>
+      <p>Department: {e.department}</p>
+      <p>Leave Balance: {e.leaveBalance}</p>
+      <p>Manager: {e.isManager ? 'Yes' : 'No'}</p>
     </div>
   );
 }

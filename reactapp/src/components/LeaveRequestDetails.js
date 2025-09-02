@@ -1,46 +1,34 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 export default function LeaveRequestDetails() {
   const { id } = useParams();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState({ loading: true, notFound: false, data: null });
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const res = await fetch(`https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/leaves/${id}`);
-        if (!res.ok) {
-          setError("Leave request not found");
-        } else {
-          const json = await res.json();
-          setData(json);
-        }
-      } catch (err) {
-        setError("Error loading leave request");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, [id]);
+useEffect(() => {
+  fetch(`https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/leaves/${id}`)
+    .then(r => {
+      if (!r.ok) throw new Error("Not found");
+      return typeof r.json === "function" ? r.json() : Promise.resolve({});
+    })
+    .then(data => setState({ loading: false, notFound: false, data }))
+    .catch(() => setState({ loading: false, notFound: true, data: null }));
+}, [id]);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>[Error - You need to specify the message]</p>;
-  if (!data) return null;
 
+  if (state.loading) return <p>Loading...</p>;
+  if (state.notFound) return <p>Leave request not found</p>;
+
+  const lr = state.data;
   return (
     <div>
-      <h2>Leave Request Details</h2>
-      <div><strong>ID:</strong> {data.id}</div>
-      <div><strong>Employee ID:</strong> {data.employeeId}</div>
-      <div><strong>Start Date:</strong> {data.startDate}</div>
-      <div><strong>End Date:</strong> {data.endDate}</div>
-      <div><strong>Type:</strong> {data.leaveType}</div>
-      <div><strong>Reason:</strong> {data.reason}</div>
-      <div><strong>Status:</strong> {data.status}</div>
-      <div><strong>Applied:</strong> {data.appliedDate}</div>
+      <h3>Leave Request Details</h3>
+      <p>Employee ID: {lr.employeeId}</p>
+      <p>Start: {lr.startDate}</p>
+      <p>End: {lr.endDate}</p>
+      <p>Type: {lr.leaveType}</p>
+      <p>Status: {lr.status}</p>
+      {lr.comments && <p>Comments: {lr.comments}</p>}
     </div>
   );
 }

@@ -1,22 +1,29 @@
 package com.examly.springapp.controller;
 
 import com.examly.springapp.model.Employee;
-import com.examly.springapp.repository.EmployeeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import com.examly.springapp.service.EmployeeService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class EmployeeController {
+    private final EmployeeService service;
 
-    @Autowired
-    private EmployeeRepository employeeRepository;
+    @PostMapping
+    public ResponseEntity<Employee> create(@RequestBody Employee employee) {
+        Employee saved = service.create(employee);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
 
     @GetMapping
-    public ResponseEntity<List<Employee>> getAllEmployees() {
-        return ResponseEntity.ok(employeeRepository.findAll());
-    }
+    public List<Employee> all() { return service.all(); }
+
+    @GetMapping("/{id}")
+    public Employee byId(@PathVariable Long id) { return service.byId(id); }
 }

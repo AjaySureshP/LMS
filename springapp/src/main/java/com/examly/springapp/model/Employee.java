@@ -4,26 +4,21 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Table(name = "employees", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Employee {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
-
-    @Column(unique = true)
-    private String email;
-
+    @Column(nullable = false) private String name;
+    @Column(nullable = false) private String email;
     private String department;
 
-    private Boolean isManager;
+    @Column(nullable = false)
+    private Boolean isManager = false;
 
     private Long managerId;
 
-    private Integer leaveBalance;
+    @Column(nullable = false)
+    private Integer leaveBalance = 0;
 }

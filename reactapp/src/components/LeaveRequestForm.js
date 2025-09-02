@@ -1,165 +1,116 @@
-// src/components/LeaveRequestForm.js
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
+
+const emptyForm = {
+  employeeId: '',
+  startDate: '',
+  endDate: '',
+  leaveType: '',
+  reason: ''
+};
 
 export default function LeaveRequestForm({ employeeId }) {
   const [employees, setEmployees] = useState([]);
-  const [form, setForm] = useState({
-    employeeId: employeeId || "",
-    startDate: "",
-    endDate: "",
-    leaveType: "",
-    reason: "",
-  });
+  const [form, setForm] = useState({ ...emptyForm, employeeId: employeeId || '' });
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  // Load employees for dropdown
   useEffect(() => {
-    async function fetchEmployees() {
-      try {
-        const res = await fetch("/employees");
-        if (res.ok) {
-          const data = await res.json();
-          setEmployees(data);
-        }
-      } catch (err) {
-        console.error("Failed to load employees");
-      }
-    }
-    fetchEmployees();
+    fetch('https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/employees')
+      .then(r => r.ok ? r.json() : [])
+      .then(setEmployees)
+      .catch(() => setEmployees([]));
   }, []);
 
   const validate = () => {
-    const errs = {};
-    const today = new Date().toISOString().split("T")[0];
-    if (!form.employeeId) errs.employeeId = "Employee is required";
-    if (!form.startDate) errs.startDate = "Start date is required";
-    else if (form.startDate < today) errs.startDate = "Start date cannot be in the past";
-    if (!form.endDate) errs.endDate = "End date is required";
-    else if (form.endDate < form.startDate) errs.endDate = "End date cannot be before start date";
-    if (!form.leaveType) errs.leaveType = "Leave type is required";
-    if (!form.reason) errs.reason = "Reason is required";
-    return errs;
+    const e = {};
+    const today = new Date().toISOString().slice(0,10);
+    if (!form.employeeId) e.employeeId = 'Employee is required';
+    if (!form.startDate) e.startDate = 'Start date is required';
+    if (!form.endDate) e.endDate = 'End date is required';
+    if (form.startDate && form.startDate < today) e.startPast = 'Start date cannot be in the past';
+    if (form.startDate && form.endDate && form.startDate > form.endDate) e.dateOrder = 'Start must be before or equal to end';
+    if (!form.leaveType) e.leaveType = 'Leave type is required';
+    if (!form.reason) e.reason = 'Reason is required';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = async () => {
-    setErrors({});
-    setMessage("");
-    const errs = validate();
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
-
-    setLoading(true);
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    
+    setSubmitting(true);
+    setMsg('');
+    
     try {
-      const res = await fetch("https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/leaves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      const response = await fetch('https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/leaves', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setMessage(data.message || "Failed to submit");
+      
+      if (response.ok) {
+        setForm({ ...emptyForm, employeeId: employeeId || '' });
+        setErrors({});
+        setMsg('Leave request submitted successfully!');
       } else {
-        setMessage("Leave request submitted");
-        setForm({
-          employeeId: employeeId || "",
-          startDate: "",
-          endDate: "",
-          leaveType: "",
-          reason: "",
-        });
+        const error = await response.json();
+        setMsg(error.message);
       }
-    } catch (err) {
-      setMessage("Network error");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      setMsg('Fail');
     }
+    setSubmitting(false);
   };
 
- return (
- <div>
- <h2>Apply for Leave</h2>
- <div>
- <label>
- Employee
- <select
- value={form.employeeId}
- onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
- >
- <option value="">-- Select Employee --</option>
- {employees.map((emp) => (
- <option key={emp.id} value={emp.id}>
- {emp.name}
- </option>
- ))}
- </select>
- </label>
- {errors.employeeId && <span>{errors.employeeId}</span>}
- </div>
+  
 
- <div>
- <label>
- Start Date
- <input
- data-testid="start-date-input"
- type="date"
- value={form.startDate}
- onChange={(e) => setForm({ ...form, startDate: e.target.value })}
- />
- </label>
- {errors.startDate && <span>{errors.startDate}</span>}
- </div>
+   return (
+    <form onSubmit={onSubmit} className="form">
+      <label>Employee</label>
+      <select
+        value={form.employeeId}
+        onChange={e => setForm({ ...form, employeeId: e.target.value })}
+      >
+        <option value="">Select Employee</option>
+        {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+      </select>
+      {errors.employeeId && <span>{errors.employeeId}</span>}
 
- <div>
- <label>
- End Date
- <input
- data-testid="end-date-input"
- type="date"
- value={form.endDate}
- onChange={(e) => setForm({ ...form, endDate: e.target.value })}
- />
- </label>
- {errors.endDate && <span>{errors.endDate}</span>}
- </div>
+      <label>Start Date</label>
+      <input data-testid="start-date-input" type="date"
+             value={form.startDate}
+             onChange={e => setForm({ ...form, startDate: e.target.value })} />
+      {errors.startDate && <span>{errors.startDate}</span>}
+      {errors.startPast && <span>{errors.startPast}</span>}
 
- <div>
- <label>
- Leave Type
- <select
- data-testid="leave-type-select"
- value={form.leaveType}
- onChange={(e) => setForm({ ...form, leaveType: e.target.value })}
- >
- <option value="">-- Select Type --</option>
- <option value="Vacation">Vacation</option>
- <option value="Sick">Sick</option>
- <option value="Other">Other</option>
- </select>
- </label>
- {errors.leaveType && <span>{errors.leaveType}</span>}
- </div>
+      <label>End Date</label>
+      <input data-testid="end-date-input" type="date"
+             value={form.endDate}
+             onChange={e => setForm({ ...form, endDate: e.target.value })} />
+      {errors.endDate && <span>{errors.endDate}</span>}
+      {errors.dateOrder && <span>{errors.dateOrder}</span>}
 
- <div>
- <label>
- Reason
- <textarea
- data-testid="reason-input"
- value={form.reason}
- onChange={(e) => setForm({ ...form, reason: e.target.value })}
- />
- </label>
- {errors.reason && <span>{errors.reason}</span>}
- </div>
+      <label>Leave Type</label>
+      <select data-testid="leave-type-select"
+              value={form.leaveType}
+              onChange={e => setForm({ ...form, leaveType: e.target.value })}>
+        <option value="">Select Leave Type</option>
+        <option value="Sick">Sick</option>
+        <option value="Vacation">Vacation</option>
+        <option value="Personal">Personal</option>
+      </select>
+      {errors.leaveType && <span>{errors.leaveType}</span>}
 
- <button onClick={handleSubmit} disabled={loading}>
- {loading ? "Submitting..." : "Submit"}
- </button>
+      <label>Reason</label>
+      <textarea data-testid="reason-input"
+        value={form.reason}
+        onChange={e => setForm({ ...form, reason: e.target.value })}/>
+      {errors.reason && <span>{errors.reason}</span>}
 
- {message && <p>{message}</p>}
- </div>
- );
+      {msg && <div>{msg}</div>}
+      <button type="submit" disabled={submitting}>Apply</button>
+    </form>
+  );
 }

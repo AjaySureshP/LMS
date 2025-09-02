@@ -1,70 +1,50 @@
-// src/components/LeaveApproval.js
-import React, { useState } from "react";
+import React, { useState } from 'react';
 
 export default function LeaveApproval({ leaveId }) {
-  const [managerId, setManagerId] = useState("");
-  const [status, setStatus] = useState("Approved");
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [managerId, setManagerId] = useState('');
+  const [status, setStatus] = useState('Approved');
+  const [comments, setComments] = useState('');
+  const [msg, setMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async () => {
-    setMessage("");
-
+  const submit = async () => {
+    setMsg('');
     if (!managerId) {
-      setMessage("Manager ID required");
+      setMsg('Manager ID required');
       return;
     }
-
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const res = await fetch(`/leaves/${leaveId}/status`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, reviewedBy: managerId }),
+      const res = await fetch(`https://ide-ccbefaffadbdbcefbbffacfccb.premiumproject.examly.io/proxy/8080/api/leaves/${leaveId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, reviewedBy: Number(managerId), comments })
       });
-
-      const data = await res.json();
-      if (res.ok) {
-        setMessage("Leave request updated");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ message: 'Error' }));
+        setMsg(body.message || 'Error');
       } else {
-        setMessage(data.message || "Failed to update leave request");
+        setMsg('Leave request updated');
       }
-    } catch (err) {
-      setMessage("Network error");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
     <div>
-      <div>
-        <label>
-          Manager ID
-          <input
-            type="text"
-            value={managerId}
-            onChange={(e) => setManagerId(e.target.value)}
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          Status
-          <select
-            data-testid="status-select"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-        </label>
-      </div>
-      <button onClick={handleSubmit} disabled={loading}>
-        {loading ? "Submitting..." : "Submit"}
-      </button>
-      {message && <p>{message}</p>}
+      <label htmlFor="mid">Manager ID</label>
+      <input id="mid" value={managerId} onChange={e => setManagerId(e.target.value)} />
+      <label>Status</label>
+      <select data-testid="status-select" value={status} onChange={e => setStatus(e.target.value)}>
+        <option>Approved</option>
+        <option>Rejected</option>
+        <option>Pending</option>
+      </select>
+      <label>Comments</label>
+      <input value={comments} onChange={e => setComments(e.target.value)} />
+      <button onClick={submit} disabled={submitting}>Submit</button>
+      {msg && <div>{msg}</div>}
     </div>
   );
 }
